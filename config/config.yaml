@@ -43,5 +43,10 @@ track_record:
 
 informe:
   asunto: "Ideas de situaciones especiales — {fecha}"
-  destinatario: "RELLENAR"
+  destinatario: "mramdeus@gmail.com"
   max_ideas_en_cuerpo: 10
+  # El conector de Gmail solo escribe borradores en la cuenta autenticada.
+  # Mientras mramdeus no esté conectada, el informe queda commiteado en
+  # data/informes/ y el ciclo lo dice en su mensaje de cierre.
+  respaldo_en_repo: true
+  hora_ciclo: "16:00 Europe/Madrid"

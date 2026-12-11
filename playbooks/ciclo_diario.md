@@ -122,11 +122,31 @@ entidades ambiguas, subagentes que fallaron). Este bloque no es decorativo: sin
 ## 7. Borrador de correo
 
 Crea un borrador con `mcp__Gmail__create_draft`:
-- `to`: el `destinatario` de `config.yaml`.
+- `to`: el `destinatario` de `config.yaml` (`mramdeus@gmail.com`).
 - `subject`: el `asunto` de `config.yaml` con la fecha.
 - cuerpo: el HTML de `data/informes/<fecha>.html`.
 
 Borrador, nunca envío directo.
+
+**Si Gmail falla o la cuenta conectada no es la de `destinatario`**: no lo
+intentes dos veces y no envíes desde otra cuenta. El informe ya está
+commiteado en `data/informes/` por el paso 8; dilo en el mensaje de cierre con
+el motivo exacto que devolvió la herramienta. `respaldo_en_repo: true` en
+`config.yaml` existe precisamente para que un fallo de correo no tire el ciclo.
+
+## 7b. Nota sobre la hora del ciclo
+
+El ciclo corre a las **16:00 de Madrid**. A esa hora no hay cierre del día:
+Wall Street acaba de abrir y Europa cierra a 17:30. Consecuencias:
+
+- El precio de referencia de una mención de hoy se rellena **mañana**. Es
+  esperado, no un fallo. `menciones_pendientes_de_precio()` ya omite el día en
+  curso.
+- La ventana de ingesta (16h de ayer a 16h de hoy) **parte la sesión
+  americana**. Un tuit de las 21h de Madrid sobre una acción de EE. UU. recibe
+  como precio de referencia el cierre anterior. Con horizontes de 30-365 días
+  es ruido; en un rumor de M&A que se mueve un 20% en una sesión, no lo es.
+  Si una idea depende de eso, dilo en el bloque de limitaciones.
 
 ## 8. Persistir el estado
 

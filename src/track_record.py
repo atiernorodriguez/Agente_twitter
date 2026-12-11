@@ -47,11 +47,15 @@ def menciones_pendientes_de_precio(hoy=None) -> list[dict]:
     for m in store.leer("mentions.jsonl"):
         simbolo, inicio = m["simbolo"], _fecha(m["creado"])
         faltan = []
-        if _precio_cercano(idx, simbolo, inicio) is None:
+        # El cierre del propio día de la mención no existe hasta que el mercado
+        # cierra. Pedirlo en el ciclo de las 16h solo gasta llamadas: se rellena
+        # en el ciclo siguiente.
+        cierre_disponible = (hoy - inicio).total_seconds() >= 86400
+        if cierre_disponible and _precio_cercano(idx, simbolo, inicio) is None:
             faltan.append(0)
         for h in horizontes:
             objetivo = inicio + timedelta(days=h)
-            if objetivo > hoy:
+            if objetivo > hoy - timedelta(days=1):
                 continue
             if _precio_cercano(idx, simbolo, objetivo) is None:
                 faltan.append(h)
