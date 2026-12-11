@@ -1,0 +1,7 @@
+# Nombre de empresa (como se escribe en los tuits) -> ticker.
+# El agente añade aquí cada nombre que resuelve en prosa, para que el prefiltro
+# por regex lo detecte sin gasto de LLM en el siguiente ciclo.
+# Mínimo 4 caracteres por nombre, o generará falsos positivos.
+#
+# Ejemplo:
+# "nomura holdings": "8604.T"

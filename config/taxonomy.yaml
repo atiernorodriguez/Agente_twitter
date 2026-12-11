@@ -1,0 +1,235 @@
+# Taxonomía de situaciones especiales.
+# El prefiltro es por regex (barato, determinista). El clasificador LLM solo
+# arbitra los casos que el regex marca como candidatos o dudosos.
+#
+# skill: skill que debe invocar el subagente de dossier para esa situación.
+# prioridad: 1 = catalizador con fecha y asimetría conocida; 3 = tesis difusa.
+
+situaciones:
+
+  spinoff:
+    etiqueta: "Spin-off / escisión / carve-out"
+    skill: "analisis-spinoffs-greenblatt:analisis-spinoffs-greenblatt"
+    prioridad: 1
+    patrones:
+      - 'spin[\s-]?off'
+      - 'spin[\s-]?out'
+      - 'carve[\s-]?out'
+      - 'escisi[oó]n'
+      - 'segregaci[oó]n'
+      - 'demerger'
+      - 'split[\s-]?off'
+      - 'reverse morris trust'
+      - '\bform 10\b'
+      - '10-12B'
+      - 'information statement'
+      - 'separate (publicly traded|listed) compan'
+      - 'separaci[oó]n de (los )?negocios'
+
+  merger_arb:
+    etiqueta: "Arbitraje de fusiones / OPA en firme"
+    skill: "analisis-oportunidades-arbitraje:analisis-oportunidades-arbitraje"
+    prioridad: 1
+    patrones:
+      - 'merger (agreement|arb)'
+      - 'definitive agreement'
+      - 'tender offer'
+      - '\bscheme of arrangement\b'
+      - 'rule 2\.7'
+      - '\bOPA\b'
+      - 'oferta p[uú]blica de adquisici[oó]n'
+      - 'all[\s-]cash (deal|offer|bid)'
+      - 'agreed (to be )?acquire[d]?'
+      - 'ha acordado (ser )?adquirid'
+      - 'deal spread'
+      - 'arb(itrage)? spread'
+      - 'going[\s-]private'
+      - 'take[\s-]private'
+      - '13E-3'
+
+  rumor_ma:
+    etiqueta: "Rumor de M&A / interés de comprador"
+    skill: "analisis-rumores-adquisicion:analisis-rumores-adquisicion"
+    prioridad: 2
+    patrones:
+      - 'rumor'
+      - 'explorando (una )?venta'
+      - 'exploring a sale'
+      - 'weighing (a )?(sale|options)'
+      - 'in talks'
+      - 'en conversaciones'
+      - 'approached by'
+      - 'takeover (interest|rumou?r|speculation)'
+      - 'bid speculation'
+      - 'rule 2\.4'
+      - '\bPUSU\b'
+      - 'put up or shut up'
+      - 'non[\s-]binding (proposal|offer)'
+      - 'propuesta no vinculante'
+      - 'strategic (review|alternatives)'
+      - 'alternativas estrat[eé]gicas'
+
+  activismo:
+    etiqueta: "Activismo / 13D / consejo"
+    skill: "special-situations-monitor:special-situations-monitor"
+    prioridad: 1
+    patrones:
+      - '\b13D\b'
+      - '\b13-D\b'
+      - 'activist (investor|stake|campaign)'
+      - 'activista'
+      - 'proxy (fight|contest)'
+      - 'board seat'
+      - 'nominate[sd]? directors'
+      - 'carta al consejo'
+      - 'letter to the board'
+
+  recompra:
+    etiqueta: "Recompra de acciones"
+    skill: "special-situations-monitor:special-situations-monitor"
+    prioridad: 2
+    patrones:
+      - 'buyback'
+      - 'share repurchase'
+      - 'recompra'
+      - 'tender (offer )?for (its )?own shares'
+      - 'dutch auction'
+      - 'autocartera'
+      - 'ASR\b'
+      - 'accelerated share repurchase'
+
+  insider_buying:
+    etiqueta: "Compras de insiders / cluster"
+    skill: "special-situations-monitor:special-situations-monitor"
+    prioridad: 2
+    patrones:
+      - 'insider buy'
+      - 'cluster buy'
+      - 'form 4\b'
+      - 'CEO bought'
+      - 'compras de directivos'
+      - 'el consejero delegado compr'
+      - 'open market purchase'
+
+  quiebra:
+    etiqueta: "Quiebra / reestructuración / salida de Chapter 11"
+    skill: "special-situations-monitor:special-situations-monitor"
+    prioridad: 2
+    patrones:
+      - 'chapter 11'
+      - 'chapter 7'
+      - 'bankrupt'
+      - 'concurso de acreedores'
+      - 'reestructuraci[oó]n de deuda'
+      - 'debt restructuring'
+      - 'emerg(e|ing|ed) from bankruptcy'
+      - 'plan of reorganization'
+      - 'distressed debt'
+
+  ipo:
+    etiqueta: "IPO / direct listing"
+    skill: "special-situations-monitor:special-situations-monitor"
+    prioridad: 3
+    patrones:
+      - '\bIPO\b'
+      - 'S-1\b'
+      - 'F-1\b'
+      - 'direct listing'
+      - 'sale a bolsa'
+      - 'debuta en (bolsa|el mercado)'
+      - 'pricing (its|the) (IPO|offering)'
+
+  unlock:
+    etiqueta: "Fin de lock-up / colocación secundaria"
+    skill: "special-situations-monitor:special-situations-monitor"
+    prioridad: 2
+    patrones:
+      - 'lock[\s-]?up (expir|end)'
+      - 'fin del (periodo de )?lock[\s-]?up'
+      - 'secondary offering'
+      - 'colocaci[oó]n (acelerada|secundaria)'
+      - '\bABB\b'
+      - 'accelerated bookbuild'
+      - 'overhang'
+
+  cambio_ceo:
+    etiqueta: "Cambio de CEO / management"
+    skill: "special-situations-monitor:special-situations-monitor"
+    prioridad: 3
+    patrones:
+      - 'new CEO'
+      - 'nuevo (consejero delegado|CEO)'
+      - 'CEO (steps down|resign|out|departure)'
+      - 'CFO (steps down|resign)'
+      - 'management change'
+      - 'relevo en la direcci[oó]n'
+
+  despac:
+    etiqueta: "de-SPAC"
+    skill: "special-situations-monitor:special-situations-monitor"
+    prioridad: 3
+    patrones:
+      - '\bSPAC\b'
+      - 'de[\s-]?SPAC'
+      - 'business combination'
+      - 'trust redemption'
+
+  short_squeeze:
+    etiqueta: "Short squeeze / interés corto"
+    skill: "special-situations-monitor:special-situations-monitor"
+    prioridad: 3
+    patrones:
+      - 'short squeeze'
+      - 'short interest'
+      - 'days to cover'
+      - 'inter[eé]s corto'
+      - 'posiciones cortas'
+      - 'borrow (rate|fee)'
+
+  indice:
+    etiqueta: "Entrada / salida de índice"
+    skill: "special-situations-monitor:special-situations-monitor"
+    prioridad: 2
+    patrones:
+      - 'index (addition|deletion|inclusion)'
+      - 'added to the (S&P|Russell|MSCI|Nasdaq|Ibex)'
+      - 'entra en el (S&P|Ibex|MSCI)'
+      - 'rebalance'
+      - 'reconstitution'
+
+  rights_cvr:
+    etiqueta: "Ampliación con derechos / CVR"
+    skill: "special-situations-monitor:special-situations-monitor"
+    prioridad: 2
+    patrones:
+      - 'rights (offering|issue)'
+      - 'ampliaci[oó]n de capital con derechos'
+      - '\bCVR\b'
+      - 'contingent value right'
+      - 'derecho de (suscripci[oó]n|cobro contingente)'
+
+  listing_change:
+    etiqueta: "Cambio de mercado / demutualización / privatización"
+    skill: "special-situations-monitor:special-situations-monitor"
+    prioridad: 3
+    patrones:
+      - 'uplisting'
+      - 'uplist'
+      - 'cambio de mercado'
+      - 'delisting'
+      - 'exclusi[oó]n de cotizaci[oó]n'
+      - 'demutualizaci[oó]n'
+      - 'demutualization'
+      - 'privatizaci[oó]n'
+      - 'BME Growth'
+
+# Señales de ruido: si un tuit SOLO encaja aquí, se descarta sin pasar al LLM.
+ruido:
+  - 'gm\b'
+  - 'buenos d[ií]as'
+  - '^\s*\$?[A-Z]{1,5}\s*[🚀🔥💎🌙]*\s*$'
+  - '\bNFA\b'
+  - 'not financial advice'
+  - 'curso|masterclass|webinar|suscr[ií]bete|link en bio'
+  - 'sorteo|giveaway'
+  - 'telegram|discord'

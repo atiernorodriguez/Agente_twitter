@@ -1,0 +1,47 @@
+# Configuración del pipeline. Todo lo ajustable vive aquí.
+
+lista:
+  # URL pública de la lista de X. Rellenar antes del primer ciclo.
+  url: "RELLENAR"          # p.ej. https://x.com/i/lists/1234567890123456789
+  nombre: "Twiteros bolsa"
+
+ingesta:
+  incluir_replies: false
+  incluir_reposts: false    # los RT se tratan como señal débil, no como idea propia
+  max_filas_por_ciclo: 3000
+  # Red de seguridad: si el watermark se pierde, no scrapees la historia entera.
+  dias_max_sin_watermark: 7
+  campos:
+    - id
+    - url
+    - text
+    - author
+    - createdAt
+    - likeCount
+    - replyCount
+    - retweetCount
+    - viewCount
+
+triaje:
+  # Un tuit necesita (a) una entidad resoluble y (b) una situación especial
+  # de la taxonomía para pasar a análisis profundo.
+  min_views: 0
+  descartar_autores: []     # handles a ignorar sin revisar
+  # Umbral de confianza del clasificador LLM para elevar a dossier.
+  min_confianza_llm: 0.6
+  max_dossiers_por_ciclo: 8
+
+clustering:
+  # Dos menciones son la misma idea si comparten entidad + situación
+  # dentro de esta ventana.
+  ventana_dias: 10
+
+track_record:
+  horizontes_dias: [30, 90, 180, 365]
+  # No puntúes a un autor hasta que tenga este mínimo de menciones cerradas.
+  min_menciones_para_puntuar: 5
+
+informe:
+  asunto: "Ideas de situaciones especiales — {fecha}"
+  destinatario: "RELLENAR"
+  max_ideas_en_cuerpo: 10

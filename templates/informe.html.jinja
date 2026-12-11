@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<style>
+ body{font:15px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1a1a1a;max-width:760px;margin:0 auto;padding:16px}
+ h1{font-size:20px;margin:0 0 4px} h2{font-size:16px;margin:28px 0 8px;border-bottom:1px solid #e3e3e3;padding-bottom:4px}
+ h3{font-size:15px;margin:18px 0 4px}
+ .meta{color:#666;font-size:13px;margin-bottom:18px}
+ .idea{border-left:3px solid #d0d0d0;padding:2px 0 2px 12px;margin:14px 0}
+ .p1{border-left-color:#1f6feb} .p2{border-left-color:#9a6700} .p3{border-left-color:#bbb}
+ .tag{display:inline-block;font-size:11px;background:#f0f0f0;border-radius:3px;padding:1px 6px;margin-right:5px;color:#444}
+ table{border-collapse:collapse;font-size:13px;width:100%} th,td{text-align:left;padding:4px 8px;border-bottom:1px solid #eee}
+ th{color:#666;font-weight:600} .num{text-align:right;font-variant-numeric:tabular-nums}
+ .nota{color:#777;font-size:12px;margin-top:6px}
+ a{color:#1f6feb}
+ .vacio{color:#777;font-style:italic}
+</style></head><body>
+<h1>{{ titulo }}</h1>
+<div class="meta">
+ Ciclo {{ fecha }} · {{ res.tuits_nuevos }} tuits nuevos · {{ res.triaje.total }} hilos
+ · {{ res.triaje.veredictos.candidato }} candidatos · {{ res.triaje.veredictos.dudoso }} dudosos
+ · {{ res.triaje.veredictos.descartado }} descartados
+</div>
+
+<h2>Ideas para mirar</h2>
+{% if ideas %}
+{% for i in ideas %}
+<div class="idea p{{ i.prioridad }}">
+ <h3>{{ i.simbolo }} — {{ i.etiqueta or i.situacion }}</h3>
+ <div>
+  <span class="tag">{{ i.estado }}</span>
+  <span class="tag">{{ i.n_autores }} fuente{{ 's' if i.n_autores != 1 else '' }}</span>
+  <span class="tag">{{ i.n_menciones }} menciones</span>
+  {% if i.score_fuentes is not none %}<span class="tag">score fuentes {{ '%+.1f'|format(i.score_fuentes*100) }}%</span>{% endif %}
+ </div>
+ {% if i.dossier %}<div>{{ i.dossier }}</div>
+ {% else %}<div class="nota">Sin dossier en este ciclo.</div>{% endif %}
+ <div class="nota">
+  Autores: {{ i.autores|join(', ') }} ·
+  {% for u in i.urls %}<a href="{{ u }}">tuit</a>{% if not loop.last %} · {% endif %}{% endfor %}
+ </div>
+</div>
+{% endfor %}
+{% else %}<p class="vacio">Ningún candidato ha pasado el filtro en este ciclo.</p>{% endif %}
+
+{% if dudosos %}
+<h2>Dudosos sin resolver ({{ dudosos|length }})</h2>
+<table><tr><th>Autor</th><th>Situación</th><th>Motivo</th><th></th></tr>
+{% for d in dudosos %}<tr><td>{{ d.autores|join(', ') }}</td>
+<td>{{ d.situaciones|map(attribute='situacion')|join(', ') }}</td>
+<td>{{ d.motivo }}</td><td><a href="{{ d.url }}">ver</a></td></tr>{% endfor %}
+</table>
+{% endif %}
+
+<h2>Fuentes: rendimiento forward</h2>
+{% if autores %}
+<table>
+ <tr><th>Autor</th><th class="num">n</th><th class="num">Mediana 90d</th><th class="num">Acierto 90d</th><th class="num">Mediana 365d</th><th class="num">Peor 90d</th></tr>
+ {% for a in autores %}<tr>
+  <td>{{ a.autor }}{% if not a.puntuable %} <span class="tag">muestra corta</span>{% endif %}</td>
+  <td class="num">{{ a.n_menciones }}</td>
+  <td class="num">{{ '%+.1f%%'|format(a.mediana_90*100) if a.mediana_90 is defined and a.mediana_90 is not none else '—' }}</td>
+  <td class="num">{{ '%.0f%%'|format(a.acierto_90*100) if a.acierto_90 is defined and a.acierto_90 is not none else '—' }}</td>
+  <td class="num">{{ '%+.1f%%'|format(a.mediana_365*100) if a.mediana_365 is defined and a.mediana_365 is not none else '—' }}</td>
+  <td class="num">{{ '%+.1f%%'|format(a.peor_90*100) if a.peor_90 is defined and a.peor_90 is not none else '—' }}</td>
+ </tr>{% endfor %}
+</table>
+<div class="nota">Rendimiento absoluto sin ajustar por mercado ni por sector. Una mediana positiva en un mercado alcista no es alfa.</div>
+{% else %}<p class="vacio">Sin historial de precios suficiente todavía.</p>{% endif %}
+
+<h2>Qué no se ha podido verificar</h2>
+<ul>
+{% for l in limitaciones %}<li>{{ l }}</li>{% endfor %}
+</ul>
+</body></html>
